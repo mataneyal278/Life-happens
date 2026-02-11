@@ -1,0 +1,10 @@
+BEGIN;
+
+DROP TABLE IF EXISTS ranking_logs;
+DROP TABLE IF EXISTS feedback;
+DROP TABLE IF EXISTS attractions;
+DROP TABLE IF EXISTS trip_requests;
+DROP TABLE IF EXISTS profiles;
+DROP TABLE IF EXISTS users;
+
+COMMIT;
