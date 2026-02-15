@@ -11,13 +11,7 @@ from app.storage import LocalStore
 def create_app() -> Flask:
     app = Flask(__name__)
     store = LocalStore("data/local_store.json")
-    guide_html = (
-        Path(__file__).resolve().parents[1]
-        / "Life-Happens-Guide"
-        / "server"
-        / "templates"
-        / "landing-page.html"
-    )
+    guide_html = Path(__file__).resolve().parent / "templates" / "guide_landing.html"
 
     @app.get("/")
     def index():

@@ -9,7 +9,7 @@ This app is runnable in two modes:
 - Built-in mock attraction dataset
 - Deterministic recommendation scoring
 - Local file storage at `data/local_store.json`
-- Web UI at `/` (served from `Life-Happens-Guide/server/templates/landing-page.html` if present, otherwise fallback to `app/templates/index.html`)
+- Web UI at `/` (served from `app/templates/guide_landing.html`, fallback `app/templates/index.html`)
 
 ## Run locally
 
@@ -45,7 +45,6 @@ This repo includes `render.yaml` for one-click setup.
 Notes:
 - Free tier can sleep after inactivity.
 - Data in `data/local_store.json` on hosted instances is ephemeral and can reset on redeploy/restart.
-- If you want the `Life-Happens-Guide` HTML to be the hosted UI, commit that folder to this repository before deploying.
 
 ## API endpoints
 - `POST /api/onboarding`
