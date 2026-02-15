@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Life Happens Local MVP</title>
+    <style>
+      body { font-family: Helvetica, Arial, sans-serif; max-width: 900px; margin: 24px auto; padding: 0 12px; }
+      section { border: 1px solid #ddd; border-radius: 8px; padding: 12px; margin-bottom: 16px; }
+      input, select, textarea, button { width: 100%; margin-top: 6px; margin-bottom: 10px; padding: 8px; }
+      .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .cards { display: grid; grid-template-columns: 1fr; gap: 10px; }
+      .card { border: 1px solid #ccc; border-radius: 8px; padding: 10px; }
+      small { color: #555; }
+      .mono { font-family: ui-monospace, Menlo, Monaco, monospace; }
+    </style>
+  </head>
+  <body>
+    <h1>Life Happens - Local MVP</h1>
+    <p>Local-only mode: no external integrations, no DB server.</p>
+
+    <section>
+      <h2>1) Onboarding</h2>
+      <div class="row">
+        <div><label>Name<input id="name" /></label></div>
+        <div><label>Age<input id="age" type="number" min="18" max="99" /></label></div>
+      </div>
+      <div class="row">
+        <div><label>City<input id="city" value="Tel Aviv" /></label></div>
+        <div><label>Country<input id="country" value="Israel" /></label></div>
+      </div>
+      <div class="row">
+        <div><label>Family status<input id="family_status" value="family" /></label></div>
+        <div><label>Children count<input id="children_count" type="number" min="0" value="0" /></label></div>
+      </div>
+      <label>Commute preference
+        <select id="commute">
+          <option value="short">short</option>
+          <option value="medium" selected>medium</option>
+          <option value="long">long</option>
+        </select>
+      </label>
+      <label>Preferences (comma-separated)<input id="preferences" value="outdoor,food" /></label>
+      <button onclick="createProfile()">Create Profile</button>
+      <div>User ID: <span id="user_id" class="mono"></span></div>
+    </section>
+
+    <section>
+      <h2>2) Trip Request</h2>
+      <label>Trip category
+        <select id="trip_category">
+          <option value="">any</option>
+          <option value="outdoor">outdoor</option>
+          <option value="indoor">indoor</option>
+          <option value="day_trip">day_trip</option>
+          <option value="food">food</option>
+        </select>
+      </label>
+      <div class="row">
+        <div><label>Date start<input id="date_start" type="date" /></label></div>
+        <div><label>Date end<input id="date_end" type="date" /></label></div>
+      </div>
+      <label>Free text intent<textarea id="raw_text" rows="3">Looking for a fun day with kids</textarea></label>
+      <button onclick="getRecommendations()">Get Recommendations</button>
+      <div id="result_count"></div>
+      <div id="cards" class="cards"></div>
+    </section>
+
+    <section>
+      <h2>3) Feedback</h2>
+      <label>Attraction ID<input id="feedback_attraction_id" placeholder="e.g. a2" /></label>
+      <div class="row">
+        <div><label>Went?
+          <select id="went_bool"><option value="true">true</option><option value="false">false</option></select>
+        </label></div>
+        <div><label>Would go again?
+          <select id="would_again_bool"><option value="true">true</option><option value="false">false</option></select>
+        </label></div>
+      </div>
+      <label>Rating 1-5<input id="rating" type="number" min="1" max="5" value="5" /></label>
+      <button onclick="sendFeedback()">Send Feedback</button>
+      <small id="feedback_status"></small>
+    </section>
+
+    <script>
+      async function createProfile() {
+        const payload = {
+          name: document.getElementById('name').value,
+          age: Number(document.getElementById('age').value),
+          city: document.getElementById('city').value,
+          country: document.getElementById('country').value,
+          family_status: document.getElementById('family_status').value,
+          children_count: Number(document.getElementById('children_count').value),
+          commute: document.getElementById('commute').value,
+          preferences: document.getElementById('preferences').value.split(',').map(x => x.trim()).filter(Boolean),
+        };
+        const r = await fetch('/api/onboarding', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) });
+        const data = await r.json();
+        if (!r.ok) return alert(data.error || 'Failed');
+        document.getElementById('user_id').textContent = data.user_id;
+      }
+
+      async function getRecommendations() {
+        const user_id = document.getElementById('user_id').textContent.trim();
+        if (!user_id) return alert('Create profile first');
+
+        const payload = {
+          user_id,
+          trip_category: document.getElementById('trip_category').value,
+          date_start: document.getElementById('date_start').value || null,
+          date_end: document.getElementById('date_end').value || null,
+          raw_text: document.getElementById('raw_text').value,
+        };
+
+        const r = await fetch('/api/recommend', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) });
+        const data = await r.json();
+        if (!r.ok) return alert(data.error || 'Failed');
+
+        document.getElementById('result_count').textContent = `Returned ${data.count} suggestions`;
+        const cards = document.getElementById('cards');
+        cards.innerHTML = '';
+        data.suggestions.forEach(s => {
+          const el = document.createElement('div');
+          el.className = 'card';
+          el.innerHTML = `
+            <h3>${s.attraction_name} (${s.attraction_id})</h3>
+            <div>Category: ${s.category}</div>
+            <div>Match: ${s.match_score}%</div>
+            <div>Commute: ${s.estimated_commute}</div>
+            <div>Weather: ${s.weather_summary}</div>
+            <div><a href="${s.official_link}" target="_blank">Official link</a></div>
+            <ul>${s.why.map(w => `<li>${w}</li>`).join('')}</ul>
+          `;
+          cards.appendChild(el);
+        });
+      }
+
+      async function sendFeedback() {
+        const user_id = document.getElementById('user_id').textContent.trim();
+        if (!user_id) return alert('Create profile first');
+
+        const payload = {
+          user_id,
+          attraction_id: document.getElementById('feedback_attraction_id').value,
+          went_bool: document.getElementById('went_bool').value === 'true',
+          would_again_bool: document.getElementById('would_again_bool').value === 'true',
+          rating: Number(document.getElementById('rating').value),
+        };
+
+        const r = await fetch('/api/feedback', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) });
+        const data = await r.json();
+        if (!r.ok) return alert(data.error || 'Failed');
+        document.getElementById('feedback_status').textContent = `Saved feedback ${data.feedback_id}`;
+      }
+    </script>
+  </body>
+</html>
