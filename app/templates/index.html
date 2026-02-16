@@ -2,156 +2,624 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Life Happens Local MVP</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Life Happens</title>
     <style>
-      body { font-family: Helvetica, Arial, sans-serif; max-width: 900px; margin: 24px auto; padding: 0 12px; }
-      section { border: 1px solid #ddd; border-radius: 8px; padding: 12px; margin-bottom: 16px; }
-      input, select, textarea, button { width: 100%; margin-top: 6px; margin-bottom: 10px; padding: 8px; }
-      .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-      .cards { display: grid; grid-template-columns: 1fr; gap: 10px; }
-      .card { border: 1px solid #ccc; border-radius: 8px; padding: 10px; }
-      small { color: #555; }
-      .mono { font-family: ui-monospace, Menlo, Monaco, monospace; }
+      :root {
+        --violet: #7d35e8;
+        --pink: #e539a3;
+        --orange: #ff6a3c;
+        --bg: #f4f4f6;
+        --text: #222735;
+        --muted: #667085;
+        --line: #d8d9de;
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--text); }
+      body { background: linear-gradient(150deg, var(--violet) 0%, var(--pink) 55%, var(--orange) 100%); }
+      .phone {
+        width: min(100vw, 420px);
+        height: 100vh;
+        margin: 0 auto;
+        background: var(--bg);
+        border-left: 1px solid rgba(255,255,255,0.25);
+        border-right: 1px solid rgba(255,255,255,0.25);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .screen { display: none; height: 100%; }
+      .screen.active { display: flex; flex-direction: column; }
+      .welcome {
+        background: linear-gradient(160deg, var(--violet) 0%, var(--pink) 55%, #ee4f8f 100%);
+        color: #fff;
+        align-items: center;
+        justify-content: center;
+        padding: 28px;
+        text-align: center;
+      }
+      .sparkle { font-size: 64px; line-height: 1; margin-bottom: 8px; }
+      .welcome h1 { margin: 0; font-size: 54px; line-height: 0.95; letter-spacing: -0.02em; }
+      .welcome .tagline { font-size: 36px; margin: 12px 0 18px; font-weight: 600; line-height: 1.05; }
+      .welcome .desc { font-size: 17px; line-height: 1.4; color: rgba(255,255,255,0.92); max-width: 320px; }
+      .btn-pill { margin-top: 26px; border: 0; border-radius: 999px; background: #fff; color: var(--violet); font-weight: 700; font-size: 28px; padding: 16px 36px; cursor: pointer; }
+
+      .onboarding, .settings-wrap { padding: 14px; }
+      .sheet {
+        background: #fff;
+        border-radius: 26px;
+        padding: 18px 18px 16px;
+        height: calc(100% - 8px);
+        overflow: auto;
+      }
+      .title-center { text-align: center; margin: 0; font-size: 34px; font-weight: 800; }
+      .subtitle-center { text-align: center; color: var(--muted); margin: 3px 0 16px; }
+      .label { font-weight: 700; margin-top: 11px; display: block; font-size: 17px; }
+      .field, .select { width: 100%; margin-top: 7px; border: 1px solid var(--line); background: #fff; border-radius: 12px; padding: 12px 13px; font-size: 16px; }
+      .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .hint { color: var(--muted); font-size: 12px; margin-top: 4px; }
+      .error { color: #c7342a; font-weight: 600; font-size: 13px; margin-top: 8px; min-height: 18px; }
+      .chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+      .chip { border: 2px solid #d8d9de; background: #fff; border-radius: 14px; padding: 12px; text-align: center; font-size: 15px; cursor: pointer; }
+      .chip.active { border-color: var(--violet); box-shadow: 0 0 0 2px rgba(125,53,232,0.08) inset; }
+      .time-chip.active { border-color: #ff6a3c; }
+      .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+      .btn { border: 0; border-radius: 10px; padding: 12px; font-weight: 700; font-size: 16px; cursor: pointer; }
+      .btn-primary { color: #fff; background: linear-gradient(90deg, var(--violet), var(--pink)); }
+      .btn-secondary { background: #f0f1f4; color: #333; }
+      .hidden { display: none; }
+
+      .chat { background: linear-gradient(160deg, var(--violet) 0%, var(--pink) 60%, var(--orange) 100%); }
+      .chat-header { background: #f3f2f6; padding: 14px 16px; border-bottom: 1px solid #d0d0d7; display: flex; align-items: center; justify-content: space-between; }
+      .brand { display: flex; align-items: center; gap: 10px; }
+      .logo-mini { font-size: 26px; color: var(--violet); }
+      .brand h2 { margin: 0; color: #c126b1; font-size: 32px; line-height: 1; }
+      .brand p { margin: 2px 0 0; color: #666; font-size: 12px; }
+      .icon-btn {
+        border: 0;
+        background: transparent;
+        width: 30px;
+        height: 30px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        cursor: pointer;
+        color: #242938;
+      }
+      .icon-btn svg {
+        width: 20px;
+        height: 20px;
+        stroke: currentColor;
+        stroke-width: 2;
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .messages { flex: 1; padding: 12px; overflow: auto; }
+      .bubble { max-width: 88%; border-radius: 18px; padding: 12px 14px; margin-bottom: 10px; font-size: 17px; line-height: 1.42; }
+      .bubble.user { margin-left: auto; background: #f4f4f7; }
+      .bubble.bot { color: #fff; background: linear-gradient(135deg, #7f36eb 0%, #d42ea8 100%); font-weight: 600; }
+      .bubble ul { margin: 8px 0 0 18px; padding: 0; }
+      .composer { display: grid; grid-template-columns: 1fr 56px; gap: 8px; padding: 10px; background: #f3f2f6; border-top: 1px solid #d0d0d7; }
+      .composer input { border: 1px solid #d0d0d7; background: #fff; border-radius: 10px; padding: 12px; font-size: 16px; }
+      .send { border: 0; border-radius: 10px; background: linear-gradient(90deg, #b18df3, #e07ebb); color: #fff; font-size: 20px; cursor: pointer; }
+      .small-muted { color: #f3d6ff; font-size: 12px; margin: 0 0 8px; }
+
+      .settings-head { display: flex; align-items: center; justify-content: space-between; }
+      .settings-head h2 { margin: 0; font-size: 42px; }
+
+      @media (max-width: 380px) {
+        .welcome h1 { font-size: 46px; }
+        .welcome .tagline { font-size: 30px; }
+      }
     </style>
   </head>
   <body>
-    <h1>Life Happens - Local MVP</h1>
-    <p>Local-only mode: no external integrations, no DB server.</p>
+    <main class="phone">
+      <section id="screen-welcome" class="screen welcome active">
+        <div class="sparkle">✧</div>
+        <h1>Life Happens</h1>
+        <div class="tagline">Life is what happens when you make plans</div>
+        <p class="desc">Your personal AI companion that turns free time into unforgettable experiences. Get 3 personalized activity suggestions tailored just for you.</p>
+        <button id="btn-get-started" class="btn-pill">Get Started →</button>
+      </section>
 
-    <section>
-      <h2>1) Onboarding</h2>
-      <div class="row">
-        <div><label>Name<input id="name" /></label></div>
-        <div><label>Age<input id="age" type="number" min="18" max="99" /></label></div>
-      </div>
-      <div class="row">
-        <div><label>City<input id="city" value="Tel Aviv" /></label></div>
-        <div><label>Country<input id="country" value="Israel" /></label></div>
-      </div>
-      <div class="row">
-        <div><label>Family status<input id="family_status" value="family" /></label></div>
-        <div><label>Children count<input id="children_count" type="number" min="0" value="0" /></label></div>
-      </div>
-      <label>Commute preference
-        <select id="commute">
-          <option value="short">short</option>
-          <option value="medium" selected>medium</option>
-          <option value="long">long</option>
-        </select>
-      </label>
-      <label>Preferences (comma-separated)<input id="preferences" value="outdoor,food" /></label>
-      <button onclick="createProfile()">Create Profile</button>
-      <div>User ID: <span id="user_id" class="mono"></span></div>
-    </section>
+      <section id="screen-onboarding-1" class="screen onboarding">
+        <div class="sheet">
+          <h2 class="title-center">Welcome to Life Happens</h2>
+          <p class="subtitle-center">Life is what happens when you make plans</p>
 
-    <section>
-      <h2>2) Trip Request</h2>
-      <label>Trip category
-        <select id="trip_category">
-          <option value="">any</option>
-          <option value="outdoor">outdoor</option>
-          <option value="indoor">indoor</option>
-          <option value="day_trip">day_trip</option>
-          <option value="food">food</option>
-        </select>
-      </label>
-      <div class="row">
-        <div><label>Date start<input id="date_start" type="date" /></label></div>
-        <div><label>Date end<input id="date_end" type="date" /></label></div>
-      </div>
-      <label>Free text intent<textarea id="raw_text" rows="3">Looking for a fun day with kids</textarea></label>
-      <button onclick="getRecommendations()">Get Recommendations</button>
-      <div id="result_count"></div>
-      <div id="cards" class="cards"></div>
-    </section>
+          <div class="two">
+            <label class="label">Age<input id="age" class="field" type="number" min="18" max="99" value="25" /></label>
+            <label class="label">Gender
+              <select id="gender" class="select">
+                <option value="">Select</option>
+                <option value="female">Female</option>
+                <option value="male">Male</option>
+                <option value="non_binary">Non-binary</option>
+                <option value="prefer_not_to_say">Prefer not to say</option>
+              </select>
+            </label>
+          </div>
 
-    <section>
-      <h2>3) Feedback</h2>
-      <label>Attraction ID<input id="feedback_attraction_id" placeholder="e.g. a2" /></label>
-      <div class="row">
-        <div><label>Went?
-          <select id="went_bool"><option value="true">true</option><option value="false">false</option></select>
-        </label></div>
-        <div><label>Would go again?
-          <select id="would_again_bool"><option value="true">true</option><option value="false">false</option></select>
-        </label></div>
-      </div>
-      <label>Rating 1-5<input id="rating" type="number" min="1" max="5" value="5" /></label>
-      <button onclick="sendFeedback()">Send Feedback</button>
-      <small id="feedback_status"></small>
-    </section>
+          <div class="two">
+            <label class="label">Family Status
+              <select id="family_status" class="select">
+                <option value="">Select</option>
+                <option value="single">Single</option>
+                <option value="couple">Couple</option>
+                <option value="family_with_kids">Family with kids</option>
+                <option value="single_parent">Single parent</option>
+              </select>
+            </label>
+            <div></div>
+          </div>
+
+          <div id="children-wrap" class="hidden">
+            <label class="label">Children count<input id="children_count" class="field" type="number" min="1" value="1" /></label>
+          </div>
+
+          <label class="label">What city do you live in?<input id="city" class="field" placeholder="e.g., Tel Aviv, New York, London" value="Tel Aviv" /></label>
+          <label class="label">Country<input id="country" class="field" value="Israel" /></label>
+          <label class="label">Your name<input id="name" class="field" placeholder="Your name" /></label>
+
+          <label class="label">What activities do you enjoy? (optional)</label>
+          <div id="activity-chips" class="chips">
+            <button type="button" class="chip" data-value="outdoor">🌳 Outdoor</button>
+            <button type="button" class="chip" data-value="indoor">🏠 Indoor</button>
+            <button type="button" class="chip" data-value="cultural">🎭 Cultural</button>
+            <button type="button" class="chip" data-value="food">🍽️ Food & Dining</button>
+            <button type="button" class="chip" data-value="entertainment">🎬 Entertainment</button>
+            <button type="button" class="chip" data-value="sports">⚽ Sports</button>
+            <button type="button" class="chip" data-value="relaxation">🧘 Relaxation</button>
+            <button type="button" class="chip" data-value="social">👥 Social</button>
+            <button type="button" class="chip" data-value="adventure">🏔️ Adventure</button>
+            <button type="button" class="chip" data-value="shopping">🛍️ Shopping</button>
+          </div>
+
+          <p id="step1-error" class="error"></p>
+          <button id="btn-to-step2" class="btn btn-primary" style="margin-top:8px; width:100%;">Continue →</button>
+        </div>
+      </section>
+
+      <section id="screen-onboarding-2" class="screen onboarding">
+        <div class="sheet">
+          <h2 class="title-center" style="text-align:left;">Tell us more about you</h2>
+
+          <label class="label">How much free time do you typically have?
+            <select id="free_time" class="select">
+              <option value="full_day">Full day</option>
+              <option value="half_day">Half day</option>
+              <option value="two_to_three_hours">2-3 hours</option>
+              <option value="one_hour">1 hour</option>
+            </select>
+          </label>
+
+          <label class="label">When are you usually free?</label>
+          <div id="time-chips" class="chips">
+            <button type="button" class="chip time-chip active" data-value="morning">🌅 Morning</button>
+            <button type="button" class="chip time-chip" data-value="afternoon">☀️ Afternoon</button>
+            <button type="button" class="chip time-chip" data-value="evening">🌇 Evening</button>
+            <button type="button" class="chip time-chip" data-value="night">🌙 Night</button>
+          </div>
+
+          <label class="label">Budget preference
+            <select id="budget" class="select">
+              <option value="flexible" selected>Flexible</option>
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+            </select>
+          </label>
+
+          <label class="label">Commute availability
+            <select id="commute" class="select">
+              <option value="short">Up to 30 minutes</option>
+              <option value="medium" selected>Up to 1 hour</option>
+              <option value="long">More than 1 hour</option>
+            </select>
+          </label>
+
+          <label class="label">Dietary Restrictions<input id="dietary" class="field" placeholder="e.g., vegetarian, gluten-free, kosher" /></label>
+          <p class="hint">Separate with commas (optional)</p>
+
+          <label class="label">Things to Avoid<input id="avoid" class="field" placeholder="e.g., crowds, loud music, heights" /></label>
+          <p class="hint">Separate with commas (optional)</p>
+
+          <p id="step2-error" class="error"></p>
+          <div class="actions">
+            <button id="btn-back-step1" class="btn btn-secondary">Back</button>
+            <button id="btn-finish-onboarding" class="btn btn-primary">Let's Go!</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="screen-chat" class="screen chat">
+        <header class="chat-header">
+          <div class="brand">
+            <div class="logo-mini">✧</div>
+            <div>
+              <h2>Life Happens</h2>
+              <p>What's on your mind?</p>
+            </div>
+          </div>
+          <button id="btn-open-settings" class="icon-btn" aria-label="Profile settings">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 15.5A3.5 3.5 0 1 0 12 8.5a3.5 3.5 0 0 0 0 7Z"></path>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.65 1.65 0 0 0 15 19.4a1.65 1.65 0 0 0-1 .6 1.65 1.65 0 0 0-.33 1V21a2 2 0 1 1-4 0v-.1a1.65 1.65 0 0 0-.33-1 1.65 1.65 0 0 0-1-.6 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-.6-1 1.65 1.65 0 0 0-1-.33H3a2 2 0 1 1 0-4h.1a1.65 1.65 0 0 0 1-.33 1.65 1.65 0 0 0 .6-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-.6 1.65 1.65 0 0 0 .33-1V3a2 2 0 1 1 4 0v.1a1.65 1.65 0 0 0 .33 1 1.65 1.65 0 0 0 1 .6 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9c.1.32.1.66 0 1a1.65 1.65 0 0 0 .6 1 1.65 1.65 0 0 0 1 .33H21a2 2 0 1 1 0 4h-.1a1.65 1.65 0 0 0-1 .33 1.65 1.65 0 0 0-.6 1Z"></path>
+            </svg>
+          </button>
+        </header>
+
+        <div id="messages" class="messages">
+          <p class="small-muted">Profile is ready. Ask for ideas and I will return up to 3 suggestions.</p>
+        </div>
+
+        <form id="chat-form" class="composer">
+          <input id="chat-input" type="text" placeholder="What do you want to do?" autocomplete="off" />
+          <button class="send" type="submit">➤</button>
+        </form>
+      </section>
+
+      <section id="screen-settings" class="screen settings-wrap">
+        <div class="sheet">
+          <div class="settings-head">
+            <button id="btn-settings-back" class="icon-btn" aria-label="Back">←</button>
+            <h2>Profile Settings</h2>
+            <span style="width:30px;"></span>
+          </div>
+
+          <label class="label">City<input id="settings-city" class="field" /></label>
+          <label class="label">Country<input id="settings-country" class="field" /></label>
+
+          <label class="label">Activity Preferences</label>
+          <div id="settings-activity-chips" class="chips"></div>
+
+          <label class="label">Family Status
+            <select id="settings-family-status" class="select">
+              <option value="single">Single</option>
+              <option value="couple">Couple</option>
+              <option value="family_with_kids">Family with kids</option>
+              <option value="single_parent">Single parent</option>
+            </select>
+          </label>
+
+          <div class="two">
+            <label id="settings-children-wrap" class="label">Children count<input id="settings-children-count" class="field" type="number" min="1" /></label>
+            <div></div>
+          </div>
+
+          <label class="label">Commute availability
+            <select id="settings-commute" class="select">
+              <option value="short">Up to 30 minutes</option>
+              <option value="medium">Up to 1 hour</option>
+              <option value="long">More than 1 hour</option>
+            </select>
+          </label>
+
+          <label class="label">Typical Free Time
+            <select id="settings-free-time" class="select">
+              <option value="full_day">Full day</option>
+              <option value="half_day">Half day</option>
+              <option value="two_to_three_hours">2-3 hours</option>
+              <option value="one_hour">1 hour</option>
+            </select>
+          </label>
+
+          <label class="label">Preferred Times</label>
+          <div id="settings-time-chips" class="chips"></div>
+
+          <p id="settings-error" class="error"></p>
+          <button id="btn-save-settings" class="btn btn-primary" style="width:100%;">Save Profile</button>
+        </div>
+      </section>
+    </main>
 
     <script>
-      async function createProfile() {
-        const payload = {
-          name: document.getElementById('name').value,
-          age: Number(document.getElementById('age').value),
-          city: document.getElementById('city').value,
-          country: document.getElementById('country').value,
-          family_status: document.getElementById('family_status').value,
-          children_count: Number(document.getElementById('children_count').value),
-          commute: document.getElementById('commute').value,
-          preferences: document.getElementById('preferences').value.split(',').map(x => x.trim()).filter(Boolean),
-        };
-        const r = await fetch('/api/onboarding', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) });
-        const data = await r.json();
-        if (!r.ok) return alert(data.error || 'Failed');
-        document.getElementById('user_id').textContent = data.user_id;
+      const activityDefs = [
+        ['outdoor', '🌳 Outdoor'],
+        ['indoor', '🏠 Indoor'],
+        ['cultural', '🎭 Cultural'],
+        ['food', '🍽️ Food & Dining'],
+        ['entertainment', '🎬 Entertainment'],
+        ['sports', '⚽ Sports'],
+        ['relaxation', '🧘 Relaxation'],
+        ['social', '👥 Social'],
+        ['adventure', '🏔️ Adventure'],
+        ['shopping', '🛍️ Shopping'],
+      ];
+
+      const timeDefs = [
+        ['morning', '🌅 Morning'],
+        ['afternoon', '☀️ Afternoon'],
+        ['evening', '🌇 Evening'],
+        ['night', '🌙 Night'],
+      ];
+
+      const state = {
+        userId: null,
+        profile: null,
+        selectedActivities: new Set(),
+        selectedTimes: new Set(['morning']),
+        settingsActivities: new Set(),
+        settingsTimes: new Set(['morning']),
+      };
+
+      const screens = {
+        welcome: document.getElementById('screen-welcome'),
+        step1: document.getElementById('screen-onboarding-1'),
+        step2: document.getElementById('screen-onboarding-2'),
+        chat: document.getElementById('screen-chat'),
+        settings: document.getElementById('screen-settings'),
+      };
+
+      function show(name) {
+        Object.values(screens).forEach(el => el.classList.remove('active'));
+        screens[name].classList.add('active');
       }
 
-      async function getRecommendations() {
-        const user_id = document.getElementById('user_id').textContent.trim();
-        if (!user_id) return alert('Create profile first');
+      function setError(id, msg) {
+        document.getElementById(id).textContent = msg || '';
+      }
 
-        const payload = {
-          user_id,
-          trip_category: document.getElementById('trip_category').value,
-          date_start: document.getElementById('date_start').value || null,
-          date_end: document.getElementById('date_end').value || null,
-          raw_text: document.getElementById('raw_text').value,
-        };
+      function addMessage(text, role) {
+        const wrap = document.getElementById('messages');
+        const bubble = document.createElement('div');
+        bubble.className = `bubble ${role}`;
+        bubble.innerHTML = text;
+        wrap.appendChild(bubble);
+        wrap.scrollTop = wrap.scrollHeight;
+      }
 
-        const r = await fetch('/api/recommend', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) });
-        const data = await r.json();
-        if (!r.ok) return alert(data.error || 'Failed');
-
-        document.getElementById('result_count').textContent = `Returned ${data.count} suggestions`;
-        const cards = document.getElementById('cards');
-        cards.innerHTML = '';
-        data.suggestions.forEach(s => {
-          const el = document.createElement('div');
-          el.className = 'card';
-          el.innerHTML = `
-            <h3>${s.attraction_name} (${s.attraction_id})</h3>
-            <div>Category: ${s.category}</div>
-            <div>Match: ${s.match_score}%</div>
-            <div>Commute: ${s.estimated_commute}</div>
-            <div>Weather: ${s.weather_summary}</div>
-            <div><a href="${s.official_link}" target="_blank">Official link</a></div>
-            <ul>${s.why.map(w => `<li>${w}</li>`).join('')}</ul>
-          `;
-          cards.appendChild(el);
+      function buildChipSet(containerId, defs, setRef, className = 'chip', single = false) {
+        const container = document.getElementById(containerId);
+        container.innerHTML = '';
+        defs.forEach(([key, label]) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `${className}${setRef.has(key) ? ' active' : ''}`;
+          btn.dataset.value = key;
+          btn.textContent = label;
+          btn.addEventListener('click', () => {
+            if (single) {
+              setRef.clear();
+              container.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+              setRef.add(key);
+              btn.classList.add('active');
+              return;
+            }
+            if (setRef.has(key)) {
+              setRef.delete(key);
+              btn.classList.remove('active');
+            } else {
+              setRef.add(key);
+              btn.classList.add('active');
+            }
+          });
+          container.appendChild(btn);
         });
       }
 
-      async function sendFeedback() {
-        const user_id = document.getElementById('user_id').textContent.trim();
-        if (!user_id) return alert('Create profile first');
+      function toggleChildrenField(sourceSelectId, targetWrapId) {
+        const familyStatus = document.getElementById(sourceSelectId).value;
+        document.getElementById(targetWrapId).classList.toggle('hidden', familyStatus !== 'family_with_kids');
+      }
+
+      function validateStep1() {
+        setError('step1-error', '');
+        const name = document.getElementById('name').value.trim();
+        const age = Number(document.getElementById('age').value);
+        const gender = document.getElementById('gender').value;
+        const city = document.getElementById('city').value.trim();
+        const country = document.getElementById('country').value.trim();
+        const familyStatus = document.getElementById('family_status').value;
+        const childrenCount = Number(document.getElementById('children_count').value);
+
+        if (!name) return 'Name is required';
+        if (!Number.isInteger(age) || age < 18 || age > 99) return 'Age must be between 18 and 99';
+        if (!gender) return 'Gender is required';
+        if (!city || !country) return 'City and country are required';
+        if (!familyStatus) return 'Family status is required';
+        if (familyStatus === 'family_with_kids' && (!Number.isInteger(childrenCount) || childrenCount < 1)) return 'Children count must be at least 1';
+        return null;
+      }
+
+      function validateStep2() {
+        setError('step2-error', '');
+        const commute = document.getElementById('commute').value;
+        if (!['short', 'medium', 'long'].includes(commute)) return 'Invalid commute value';
+        return null;
+      }
+
+      function collectProfilePayload(fromSettings = false) {
+        const p = fromSettings
+          ? {
+              name: state.profile?.name || 'User',
+              age: Number(state.profile?.age || 25),
+              gender: state.profile?.gender || 'prefer_not_to_say',
+              city: document.getElementById('settings-city').value.trim(),
+              country: document.getElementById('settings-country').value.trim(),
+              family_status: document.getElementById('settings-family-status').value,
+              children_count: Number(document.getElementById('settings-children-count').value || 0),
+              commute: document.getElementById('settings-commute').value,
+              preferences: Array.from(state.settingsActivities),
+              free_time: document.getElementById('settings-free-time').value,
+              preferred_times: Array.from(state.settingsTimes),
+              budget: state.profile?.budget || 'flexible',
+              dietary: state.profile?.dietary || '',
+              avoid: state.profile?.avoid || '',
+            }
+          : {
+              name: document.getElementById('name').value.trim(),
+              age: Number(document.getElementById('age').value),
+              gender: document.getElementById('gender').value,
+              city: document.getElementById('city').value.trim(),
+              country: document.getElementById('country').value.trim(),
+              family_status: document.getElementById('family_status').value,
+              children_count: Number(document.getElementById('children_count').value || 0),
+              commute: document.getElementById('commute').value,
+              preferences: Array.from(state.selectedActivities),
+              free_time: document.getElementById('free_time').value,
+              preferred_times: Array.from(state.selectedTimes),
+              budget: document.getElementById('budget').value,
+              dietary: document.getElementById('dietary').value.trim(),
+              avoid: document.getElementById('avoid').value.trim(),
+            };
+
+        if (p.family_status !== 'family_with_kids') p.children_count = 0;
+        return p;
+      }
+
+      async function createProfile() {
+        const payload = collectProfilePayload(false);
+        const r = await fetch('/api/onboarding', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.error || 'Failed to create profile');
+        state.userId = data.user_id;
+        state.profile = data;
+      }
+
+      function formatSuggestions(suggestions) {
+        return suggestions
+          .map((s, i) => `${i + 1}. <strong>${s.attraction_name}</strong><ul><li><strong>Category:</strong> ${s.category}</li><li><strong>Location:</strong> ${state.profile?.city || 'N/A'}</li><li><strong>Estimated Duration:</strong> 3-5 hours</li><li><strong>Why for you:</strong> ${s.why[0]}</li></ul>`)
+          .join('');
+      }
+
+      async function handleChatSubmit(e) {
+        e.preventDefault();
+        const input = document.getElementById('chat-input');
+        const text = input.value.trim();
+        if (!text) return;
+
+        addMessage(text, 'user');
+        input.value = '';
+
+        if (!state.userId) {
+          addMessage('Please complete onboarding first.', 'bot');
+          return;
+        }
+
+        const category = Array.from(state.selectedActivities)[0] || '';
+        const today = new Date();
+        const start = new Date(today);
+        start.setDate(today.getDate() + 5);
+        const end = new Date(start);
+        end.setDate(start.getDate() + 1);
 
         const payload = {
-          user_id,
-          attraction_id: document.getElementById('feedback_attraction_id').value,
-          went_bool: document.getElementById('went_bool').value === 'true',
-          would_again_bool: document.getElementById('would_again_bool').value === 'true',
-          rating: Number(document.getElementById('rating').value),
+          user_id: state.userId,
+          trip_category: ['food', 'indoor', 'outdoor', 'day_trip'].includes(category) ? category : '',
+          date_start: start.toISOString().slice(0, 10),
+          date_end: end.toISOString().slice(0, 10),
+          raw_text: text,
         };
 
-        const r = await fetch('/api/feedback', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) });
+        const r = await fetch('/api/recommend', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
         const data = await r.json();
-        if (!r.ok) return alert(data.error || 'Failed');
-        document.getElementById('feedback_status').textContent = `Saved feedback ${data.feedback_id}`;
+
+        if (!r.ok) {
+          addMessage(`I hit an issue: ${data.error || 'Request failed'}`, 'bot');
+          return;
+        }
+        if (!data.count) {
+          addMessage("I couldn't find real free-API suggestions right now. Try a different city or try again in a moment.", 'bot');
+          return;
+        }
+        addMessage(`You got it! Based on your profile, here are recommendations:<br>${formatSuggestions(data.suggestions)}`, 'bot');
       }
+
+      function openSettings() {
+        if (!state.profile) return;
+        document.getElementById('settings-city').value = state.profile.city || '';
+        document.getElementById('settings-country').value = state.profile.country || '';
+        document.getElementById('settings-family-status').value = state.profile.family_status || 'single';
+        document.getElementById('settings-children-count').value = String(state.profile.children_count || 1);
+        document.getElementById('settings-commute').value = state.profile.commute || 'medium';
+        document.getElementById('settings-free-time').value = state.profile.free_time || 'full_day';
+
+        state.settingsActivities = new Set(state.profile.preferences || []);
+        state.settingsTimes = new Set(state.profile.preferred_times?.length ? state.profile.preferred_times : ['morning']);
+        buildChipSet('settings-activity-chips', activityDefs, state.settingsActivities);
+        buildChipSet('settings-time-chips', timeDefs, state.settingsTimes, 'chip time-chip', false);
+        toggleChildrenField('settings-family-status', 'settings-children-wrap');
+        setError('settings-error', '');
+        show('settings');
+      }
+
+      async function saveSettings() {
+        setError('settings-error', '');
+        const hasChildren = document.getElementById('settings-family-status').value === 'family_with_kids';
+        const childrenCount = Number(document.getElementById('settings-children-count').value || 0);
+        if (hasChildren && (!Number.isInteger(childrenCount) || childrenCount < 1)) {
+          setError('settings-error', 'Children count must be at least 1 when family status is Family with kids');
+          return;
+        }
+
+        const payload = collectProfilePayload(true);
+        const r = await fetch(`/api/profile/${state.userId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await r.json();
+        if (!r.ok) {
+          setError('settings-error', data.error || 'Failed to save profile settings');
+          return;
+        }
+
+        state.profile = data;
+        state.selectedActivities = new Set(data.preferences || []);
+        state.selectedTimes = new Set(data.preferred_times?.length ? data.preferred_times : ['morning']);
+        show('chat');
+        addMessage('Profile settings updated.', 'bot');
+      }
+
+      document.getElementById('btn-get-started').addEventListener('click', () => show('step1'));
+      document.getElementById('btn-to-step2').addEventListener('click', () => {
+        const err = validateStep1();
+        if (err) {
+          setError('step1-error', err);
+          return;
+        }
+        show('step2');
+      });
+      document.getElementById('btn-back-step1').addEventListener('click', () => show('step1'));
+      document.getElementById('chat-form').addEventListener('submit', handleChatSubmit);
+      document.getElementById('btn-open-settings').addEventListener('click', openSettings);
+      document.getElementById('btn-settings-back').addEventListener('click', () => show('chat'));
+      document.getElementById('btn-save-settings').addEventListener('click', saveSettings);
+
+      document.getElementById('btn-finish-onboarding').addEventListener('click', async () => {
+        const err = validateStep2();
+        if (err) {
+          setError('step2-error', err);
+          return;
+        }
+
+        try {
+          await createProfile();
+          show('chat');
+          addMessage("Awesome! I've got your preferences. Tell me what kind of activity you want.", 'bot');
+        } catch (e) {
+          setError('step2-error', e.message);
+        }
+      });
+
+      document.getElementById('family_status').addEventListener('change', () => toggleChildrenField('family_status', 'children-wrap'));
+      document.getElementById('settings-family-status').addEventListener('change', () => toggleChildrenField('settings-family-status', 'settings-children-wrap'));
+
+      buildChipSet('activity-chips', activityDefs, state.selectedActivities);
+      buildChipSet('time-chips', timeDefs, state.selectedTimes, 'chip time-chip', false);
+      toggleChildrenField('family_status', 'children-wrap');
     </script>
   </body>
 </html>

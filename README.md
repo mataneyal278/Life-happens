@@ -1,15 +1,15 @@
 # Life Happens (Local MVP + Free Hosting Option)
 
 This app is runnable in two modes:
-1. Fully local: no external APIs, no DB server.
+1. Local web app with no DB server, using free public APIs for real suggestions.
 2. Free hosted URL: deploy the same Flask app to Render free tier.
 
 ## What is included
 - Flask backend API
-- Built-in mock attraction dataset
-- Deterministic recommendation scoring
+- Real candidate retrieval from free APIs
+- Deterministic recommendation scoring (PRD weight formula)
 - Local file storage at `data/local_store.json`
-- Web UI at `/` (served from `app/templates/guide_landing.html`, fallback `app/templates/index.html`)
+- Web UI at `/` (served from `app/templates/index.html`)
 
 ## Run locally
 
@@ -48,9 +48,18 @@ Notes:
 
 ## API endpoints
 - `POST /api/onboarding`
+- `GET /api/profile/<user_id>`
+- `PUT /api/profile/<user_id>`
 - `POST /api/recommend`
 - `POST /api/feedback`
 - `GET /api/state`
+
+## Free external APIs used
+- OpenStreetMap Nominatim (city geocoding)
+- Overpass API (real nearby places/activities)
+- Open-Meteo (weather suitability)
+
+These are free to use and require no paid key for this setup.
 
 ## Reset local state
 - Delete: `data/local_store.json`

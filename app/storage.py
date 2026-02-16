@@ -37,12 +37,19 @@ class LocalStore:
                 "user_id": user_id,
                 "name": payload.get("name", ""),
                 "age": int(payload["age"]),
+                "gender": payload.get("gender", "prefer_not_to_say"),
                 "city": payload["city"],
                 "country": payload["country"],
                 "family_status": payload.get("family_status", ""),
+                "has_children": bool(payload.get("has_children", False)),
                 "children_count": int(payload.get("children_count", 0)),
                 "commute": payload.get("commute", "flexible"),
                 "preferences": payload.get("preferences", []),
+                "free_time": payload.get("free_time", ""),
+                "preferred_times": payload.get("preferred_times", []),
+                "budget": payload.get("budget", ""),
+                "dietary": payload.get("dietary", ""),
+                "avoid": payload.get("avoid", ""),
             }
             data["profiles"][user_id] = profile
             self._write(data)
@@ -51,6 +58,17 @@ class LocalStore:
     def get_profile(self, user_id: str) -> dict[str, Any] | None:
         data = self._read()
         return data["profiles"].get(user_id)
+
+    def update_profile(self, user_id: str, payload: dict[str, Any]) -> dict[str, Any] | None:
+        with self._lock:
+            data = self._read()
+            current = data["profiles"].get(user_id)
+            if not current:
+                return None
+            updated = {**current, **payload, "user_id": user_id}
+            data["profiles"][user_id] = updated
+            self._write(data)
+            return updated
 
     def save_trip_request(self, payload: dict[str, Any]) -> dict[str, Any]:
         with self._lock:
